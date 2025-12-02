@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>To My Love</title>
+    <style>
+        /* --- 全局字体与重置 --- */
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Zcool+KuaiLe&display=swap');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Zcool KuaiLe', cursive, sans-serif;
+        }
+
+        /* --- 特效层 --- */
+        #falling-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9999;
+        }
+        .falling-item {
+            position: absolute; top: -50px; user-select: none;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0.5; }
+        }
+
+        /* --- 页面通用布局 --- */
+        .page {
+            position: absolute; width: 100%; height: 100%;
+            display: none; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: opacity 0.8s; z-index: 10;
+        }
+        .page.active { display: flex; opacity: 1; }
+
+        /* --- 第一页：高级信封 --- */
+        #page-1 {
+            background-color: #fce4ec; /* 浪漫粉底色 */
+            background-image: radial-gradient(#f8bbd0 15%, transparent 16%), radial-gradient(#f8bbd0 15%, transparent 16%);
+            background-size: 60px 60px; background-position: 0 0, 30px 30px;
+        }
+
+        /* ✨ CSS手绘高级信封 ✨ */
+        .envelope-wrapper {
+            position: relative;
+            width: 240px; height: 160px;
+            background: #ff7675;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            cursor: pointer;
+            animation: float 3s ease-in-out infinite;
+            display: flex; justify-content: center; align-items: center;
+            margin-bottom: 60px;
+        }
+        /* 信封盖子 */
+        .envelope-wrapper::before {
+            content: ''; position: absolute; top: 0; left: 0;
+            width: 0; height: 0;
+            border-left: 120px solid transparent;
+            border-right: 120px solid transparent;
+            border-top: 90px solid #ff5252; /* 深色一点的盖子 */
+            z-index: 2; transform-origin: top;
+        }
+        /* 信封纸张微露 */
+        .envelope-wrapper::after {
+            content: ''; position: absolute; top: -20px;
+            width: 200px; height: 100px;
+            background: #fff; z-index: 1;
+            transition: top 0.3s;
+        }
+        /* 爱心火漆印 */
+        .heart-seal {
+            position: absolute; top: 50px; left: 50%; transform: translate(-50%, -50%);
+            font-size: 40px; z-index: 3;
+            color: #d63031; text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .hint-text { margin-top: 20px; color: #d63031; font-size: 1.3rem; font-weight: bold; }
+        .author-text {
+            position: absolute; bottom: 30px; font-size: 0.9rem; color: #aaa;
+            letter-spacing: 1px; animation: pulse 2s infinite;
+        }
+
+        /* --- 第二页：微紫色 --- */
+        #page-2 { background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%); }
+        .message-card {
+            width: 85%; height: 60%; max-width: 600px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid #d1c4e9; border-radius: 25px;
+            padding: 40px 20px;
+            box-shadow: 0 15px 40px rgba(103, 58, 183, 0.2);
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .text-area {
+            flex: 1; width: 100%; font-size: 1.6rem; color: #5e35b1;
+            line-height: 1.6; display: flex; justify-content: center; align-items: center;
+            text-align: center; overflow-y: auto;
+        }
+        .next-btn {
+            padding: 15px 50px; background: #9575cd; color: white;
+            border: none; border-radius: 50px; font-size: 1.2rem; margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(149, 117, 205, 0.4); cursor: pointer;
+        }
+
+        /* --- 第三页：豪华大蛋糕与大字体 --- */
+        #page-3 { background: #050505; }
+        #canvas { position: absolute; top:0; left:0; width:100%; height:100%; z-index: 1; }
+        
+        /* 🔥 超大居中 Happy Birthday 🔥 */
+        .final-msg {
+            position: absolute;
+            top: 50%; left: 50%; 
+            transform: translate(-50%, -50%); /* 绝对居中 */
+            width: 100%; text-align: center;
+            font-family: 'Pacifico', cursive; /* 换个更浪漫的英文字体 */
+            color: #ff6b81; 
+            font-size: 5rem; /* 巨大字体 */
+            line-height: 1.2;
+            opacity: 0; z-index: 30;
+            text-shadow: 
+                0 0 10px #ff6b81,
+                0 0 20px #ff6b81,
+                0 0 40px #ff4757;
+            transition: opacity 1.5s;
+            pointer-events: none; /* 防止遮挡 */
+        }
+
+        .cake-container {
+            position: relative; margin-top: 0; cursor: pointer; z-index: 20;
+            transform: scale(1.5); /* 🎂 蛋糕整体放大1.5倍 */
+            transition: opacity 1s, transform 1s;
+        }
+
+        /* 三层蛋糕结构 */
+        .cake-body { position: relative; width: 200px; height: 180px; margin-top: 50px;}
+
+        /* 通用层样式 */
+        .layer {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            background: #ffcdd2; border-radius: 10px 10px 0 0;
+            box-shadow: inset 0 -10px 10px rgba(0,0,0,0.1);
+        }
+        .layer::after { /* 奶油滴落 */
+            content: ''; position: absolute; top:0; left:0; width:100%; height: 20px;
+            background: #fff; border-radius: 10px 10px 10px 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .layer-1 { bottom: 0; width: 200px; height: 60px; background: #f8a5c2; } /* 底层 */
+        .layer-2 { bottom: 60px; width: 150px; height: 50px; background: #f78fb3; } /* 中层 */
+        .layer-3 { bottom: 110px; width: 100px; height: 40px; background: #e66767; } /* 顶层 */
+
+        /* 装饰品 */
+        .decor {
+            position: absolute; width: 10px; height: 10px; background: #d63031;
+            border-radius: 50%; box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+
+        /* 蜡烛 */
+        .candle {
+            position: absolute; bottom: 150px; left: 50%; transform: translateX(-50%);
+            width: 12px; height: 40px; z-index: 10;
+            background: repeating-linear-gradient(45deg, #fff, #fff 5px, #74b9ff 5px, #74b9ff 10px);
+            border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .flame {
+            position: absolute; top: -25px; left: 50%; transform: translateX(-50%);
+            width: 16px; height: 26px;
+            background: radial-gradient(ellipse at bottom, #ffeb3b 0%, #ff9800 60%, transparent 100%);
+            border-radius: 50% 50% 20% 20%; transform-origin: bottom center;
+            animation: realFlame 1.5s infinite ease-in-out;
+            filter: drop-shadow(0 0 10px #ff9800); opacity: 0.9;
+        }
+
+        .tip-text { color: #ccc; font-size: 12px; margin-top: 60px; text-align: center; animation: pulse 2s infinite; }
+
+        @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-15px);} }
+        @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.6;} }
+        @keyframes realFlame {
+            0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+            50% { transform: translateX(-50%) scale(0.9) rotate(-1deg); }
+            100% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bgm" loop>
+        <source src="./music.mp3" type="audio/mpeg">
+        <source src="https://music.163.com/song/media/outer/url?id=1824045032.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="falling-container"></div>
+
+    <!-- Page 1: 高级信封 -->
+    <div id="page-1" class="page active">
+        <div class="envelope-wrapper" onclick="goToPage2()">
+            <div class="heart-seal">❤️</div>
+        </div>
+        
+        <div class="hint-text">To: 戚晴 💌</div>
+        <div style="color: #888; font-size: 0.9rem; margin-top: 10px;">(点击信封开启)</div>
+        
+        <div class="author-text">Created with  刘帅🍃</div>
+    </div>
+
+    <!-- Page 2 -->
+    <div id="page-2" class="page">
+        <div class="message-card">
+            <div class="text-area" id="type-text"></div>
+            <button class="next-btn" onclick="nextText()">继续 >></button>
+        </div>
+    </div>
+
+    <!-- Page 3 -->
+    <div id="page-3" class="page">
+        <canvas id="canvas"></canvas>
+        
+        <!-- 大字：Happy Birthday -->
+        <div class="final-msg" id="final-msg">
+            Happy<br>Birthday!
+        </div>
+        
+        <!-- 三层大蛋糕 -->
+        <div class="cake-container" onclick="blowCandle()">
+            <div class="cake-body">
+                <!-- 三层结构 -->
+                <div class="layer layer-1"></div>
+                <div class="layer layer-2"></div>
+                <div class="layer layer-3"></div>
+                
+                <!-- 装饰点缀 (CSS画的草莓/糖果) -->
+                <div class="decor" style="bottom: 50px; left: 20px;"></div>
+                <div class="decor" style="bottom: 50px; right: 20px;"></div>
+                <div class="decor" style="bottom: 100px; left: 40px;"></div>
+                <div class="decor" style="bottom: 100px; right: 40px;"></div>
+                
+                <div class="candle"><div class="flame" id="flame"></div></div>
+            </div>
+            <p class="tip-text">( 许个愿，点击吹蜡烛 )</p>
+        </div>
+    </div>
+
+    <script>
+        // --- 配置区 ---
+        const emojiSets = {
+            page1: ['🌼', '🍃', '💮', '✨'],
+            page2: ['❤️', '✨', '💜', '🌸'],
+            page3: ['🎉', '🎂', '🎁', '🎈']
+        };
+
+        const messages = [
+            "We were both young when I first saw you...🎵",
+             "🎂🎂suprise！生日快乐 🎂🎂",
+            "没时间找你呀😭😭😭，看机会吧",
+            "🎈愿你是永远快乐的happiness ！🎈",
+            "❤️love u forever and ever❤️",
+            "✨✨✨开心最重要啦✨✨✨",
+            "🌸🌸🌸最后许个愿吧 🌸🌸🌸"
+        ];
+        let rainInterval;
+        let msgIndex = 0;
+
+        // --- 下落特效 ---
+        function startRain(emojis) {
+            clearInterval(rainInterval);
+            const container = document.getElementById('falling-container');
+            container.innerHTML = '';
+            rainInterval = setInterval(() => {
+                const el = document.createElement('div');
+                el.classList.add('falling-item');
+                el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                el.style.left = Math.random() * 100 + '%';
+                el.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                const duration = Math.random() * 3 + 2;
+                el.style.animationDuration = duration + 's';
+                container.appendChild(el);
+                setTimeout(() => el.remove(), duration * 1000);
+            }, 250);
+        }
+        startRain(emojiSets.page1);
+
+        // --- 交互逻辑 ---
+        function goToPage2() {
+            const audio = document.getElementById('bgm');
+            audio.play().catch(() => console.log("交互播放"));
+            document.getElementById('page-1').classList.remove('active');
+            document.getElementById('page-2').classList.add('active');
+            startRain(emojiSets.page2);
+            typeWriter(messages[0]);
+        }
+
+        function typeWriter(text) {
+            const display = document.getElementById('type-text');
+            display.innerHTML = "";
+            const chars = Array.from(text); 
+            let i = 0;
+            let timer = setInterval(() => {
+                if (i < chars.length) {
+                    display.innerHTML += chars[i];
+                    i++;
+                } else {
+                    clearInterval(timer);
+                }
+            }, 100);
+        }
+
+        function nextText() {
+            msgIndex++;
+            if(msgIndex < messages.length) {
+                typeWriter(messages[msgIndex]);
+            } else {
+                document.getElementById('page-2').classList.remove('active');
+                document.getElementById('page-3').classList.add('active');
+                startRain(emojiSets.page3);
+                initFireworks();
+            }
+        }
+
+        // 吹蜡烛核心逻辑
+        function blowCandle() {
+            const flame = document.getElementById('flame');
+            const cakeContainer = document.querySelector('.cake-container');
+            const finalMsg = document.getElementById('final-msg');
+
+            // 1. 灭火
+            flame.style.opacity = 0;
+            
+            setTimeout(() => {
+                // 2. 蛋糕消失/变透明
+                cakeContainer.style.opacity = 0;
+                cakeContainer.style.transform = "scale(0.1)"; // 缩小消失
+                
+                // 3. 大字浮现
+                setTimeout(() => {
+                    cakeContainer.style.display = 'none'; // 彻底移除不占位
+                    finalMsg.style.opacity = 1;
+                    finalMsg.style.transform = "translate(-50%, -50%) scale(1.2)"; // 微微放大特效
+                }, 500);
+
+                fireworkChance = 0.2; // 烟花狂欢
+            }, 800);
+        }
+
+        // --- 烟花 ---
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let fireworkChance = 0.05;
+        function resize() { canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function createP(x,y) {
+            for(let i=0; i<20; i++) {
+                particles.push({
+                    x, y, vx: (Math.random()-0.5)*10, vy: (Math.random()-0.5)*10,
+                    life: 100, color: `hsl(${Math.random()*360}, 100%, 70%)`
+                });
+            }
+        }
+        function draw() {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = 'rgba(0,0,0,0.2)';
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+            ctx.globalCompositeOperation = 'lighter';
+            particles.forEach((p,i) => {
+                p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.life--;
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI*2); ctx.fill();
+                if(p.life<=0) particles.splice(i,1);
+            });
+            if(Math.random() < fireworkChance) createP(Math.random()*canvas.width, Math.random()*canvas.height*0.6);
+            requestAnimationFrame(draw);
+        }
+        function initFireworks() { draw(); }
+
+    </script>
+</body>
+</html>
